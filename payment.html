@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KenFolios - Complete Payment</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #1d3557;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .payment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .payment-header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .payment-step {
+            padding: 2rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .btn-payment {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        #processingSection, #successSection, #errorSection, #verificationStep {
+            display: none;
+        }
+        
+        .whatsapp-link-container {
+            background-color: #f1faee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-left: 4px solid #25D366;
+        }
+        
+        .loader-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader-container" id="loader">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Header/Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">KENFOLIOS</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Members</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Groups</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Events</a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-primary me-2 d-none" id="loginButton">
+                        <i class="fab fa-google me-2"></i>Login
+                    </button>
+                    <div class="user-avatar d-none" id="userAvatar">A</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <!-- Payment Flow Section -->
+        <div class="payment-container" id="paymentSection">
+            <div class="payment-header">
+                <h1>Complete Your Payment</h1>
+                <p>You're just a few steps away from joining India's largest business community</p>
+            </div>
+            
+            <!-- Payment Step 1: Summary -->
+            <div class="payment-step" id="summaryStep">
+                <h4 class="mb-4">Order Summary</h4>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <div>Quarterly Membership</div>
+                    <div>₹999</div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <div>GST (18%)</div>
+                    <div>Included</div>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between fw-bold">
+                    <div>Total</div>
+                    <div>₹999</div>
+                </div>
+            </div>
+            
+            <!-- Payment Step 2: User Info -->
+            <div class="payment-step" id="userInfoStep">
+                <h4 class="mb-4">Your Information</h4>
+                
+                <div class="alert alert-info" id="loginPrompt">
+                    <p class="mb-0"><i class="fas fa-info-circle me-2"></i> Please login with Google to continue with your payment.</p>
+                </div>
+                
+                <div class="row d-none" id="userInfoForm">
+                    <div class="col-md-6 mb-3">
+                        <label for="fullName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" readonly>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="phoneNumber" class="form-label">WhatsApp Number</label>
+                        <input type="tel" class="form-control" id="phoneNumber" placeholder="+91 XXXXX XXXXX" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="profession" class="form-label">Profession</label>
+                        <input type="text" class="form-control" id="profession" required>
+                    </div>
+                </div>
+                
+                <button class="btn btn-payment w-100 mt-3" id="continueToPaymentBtn" disabled>Continue to Payment</button>
+            </div>
+            
+            <!-- Payment Step 3: Payment -->
+            <div class="payment-step" id="paymentMethodStep" style="display: none;">
+                <h4 class="mb-4">Make Payment</h4>
+                
+                <div class="alert alert-info mb-4">
+                    <small><i class="fas fa-info-circle me-2"></i> This is a secure payment. Your payment will be processed by Razorpay.</small>
+                </div>
+                
+                <button class="btn btn-payment w-100" id="rzp-button">Pay ₹999 Now</button>
+            </div>
+        </div>
+        
+        <!-- Processing Section -->
+        <div class="payment-container" id="processingSection">
+            <div class="p-5 text-center">
+                <div class="spinner-border text-primary mb-4" role="status"></div>
+                <h2 class="mt-3">Processing Your Payment</h2>
+                <p class="text-muted">Please wait while we process your payment. This may take a few moments.</p>
+            </div>
+        </div>
+        
+        <!-- Success Section -->
+        <div class="payment-container" id="successSection">
+            <div class="p-5 text-center">
+                <div class="bg-success text-white p-3 rounded-circle d-inline-flex justify-content-center align-items-center mb-4" style="width: 70px; height: 70px;">
+                    <i class="fas fa-check fa-2x"></i>
+                </div>
+                <h2>Payment Successful!</h2>
+                <p class="text-muted">Your payment has been processed successfully. You now have access to the KenFolios WhatsApp group.</p>
+                
+                <div class="whatsapp-link-container text-start">
+                    <p class="fw-bold">Click the link below to join our WhatsApp group:</p>
+                    <a href="#" class="btn btn-success mb-3" id="whatsappLink" target="_blank">
+                        <i class="fab fa-whatsapp me-2"></i>
+                        Join KenFolios Business Community
+                    </a>
+                    <div id="qrCodeContainer" class="text-center my-3"></div>
+                    <p class="small text-muted mb-0">* This link is uniquely generated for you and will expire in 24 hours.</p>
+                </div>
+                
+                <div class="mt-4">
+                    <p class="mb-2"><strong>Transaction ID:</strong> <span id="transactionId">TXN123456789</span></p>
+                    <p class="small text-muted">A confirmation email has been sent to your registered email address.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Error Section -->
+        <div class="payment-container" id="errorSection">
+            <div class="p-5 text-center">
+                <div class="bg-danger text-white p-3 rounded-circle d-inline-flex justify-content-center align-items-center mb-4" style="width: 70px; height: 70px;">
+                    <i class="fas fa-times fa-2x"></i>
+                </div>
+                <h2>Payment Failed</h2>
+                <p class="text-muted" id="errorMessage">We couldn't process your payment. Please try again or contact support if the problem persists.</p>
+                
+                <button class="btn btn-primary" id="retryPaymentBtn">Retry Payment</button>
+                <div class="mt-3">
+                    <a href="#" class="text-secondary">Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Razorpay JS -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <!-- Firebase Authentication -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Your Firebase configuration - REPLACE WITH YOUR ACTUAL CONFIG
+        const firebaseConfig = {
+            apiKey: "YOUR_FIREBASE_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        
+        // Reference to auth and firestore
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // Razorpay key
+        const razorpayKeyId = "YOUR_RAZORPAY_KEY_ID"; // REPLACE WITH YOUR ACTUAL KEY
+        
+        // DOM elements
+        const loader = document.getElementById('loader');
+        const userAvatar = document.getElementById('userAvatar');
+        const loginButton = document.getElementById('loginButton');
+        const loginPrompt = document.getElementById('loginPrompt');
+        const userInfoForm = document.getElementById('userInfoForm');
+        const fullNameInput = document.getElementById('fullName');
+        const emailInput = document.getElementById('email');
+        const phoneNumberInput = document.getElementById('phoneNumber');
+        const professionInput = document.getElementById('profession');
+        const continueToPaymentBtn = document.getElementById('continueToPaymentBtn');
+        const paymentSection = document.getElementById('paymentSection');
+        const userInfoStep = document.getElementById('userInfoStep');
+        const paymentMethodStep = document.getElementById('paymentMethodStep');
+        const processingSection = document.getElementById('processingSection');
+        const successSection = document.getElementById('successSection');
+        const errorSection = document.getElementById('errorSection');
+        const rzpButton = document.getElementById('rzp-button');
+        const retryPaymentBtn = document.getElementById('retryPaymentBtn');
+        const whatsappLink = document.getElementById('whatsappLink');
+        const qrCodeContainer = document.getElementById('qrCodeContainer');
+        const transactionId = document.getElementById('transactionId');
+        const errorMessage = document.getElementById('errorMessage');
+        
+        // Current user state
+        let currentUser = null;
+        let userDocRef = null;
+        let membershipData = null;
+        
+        // Show loader
+        function showLoader() {
+            loader.style.display = 'flex';
+        }
+        
+        // Hide loader
+        function hideLoader() {
+            loader.style.display = 'none';
+        }
+        
+        // Show specific section
+        function showSection(section) {
+            paymentSection.style.display = 'none';
+            processingSection.style.display = 'none';
+            successSection.style.display = 'none';
+            errorSection.style.display = 'none';
+            section.style.display = 'block';
+        }
+        
+        // Generate a secure unique token
+        function generateSecureToken() {
+            const randomArr = new Uint32Array(4);
+            window.crypto.getRandomValues(randomArr);
+            return Array.from(randomArr, x => x.toString(16).padStart(8, '0')).join('');
+        }
+        
+        // Google Sign-In
+        function signInWithGoogle() {
+            showLoader();
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    currentUser = result.user;
+                    hideLoader();
+                    checkUserPaymentStatus();
+                })
+                .catch((error) => {
+                    console.error("Error signing in: ", error);
+                    hideLoader();
+                    showError("Authentication failed. Please try again.");
+                });
+        }
+        
+        // Check if user has already paid
+        function checkUserPaymentStatus() {
+            showLoader();
+            
+            userDocRef = db.collection('users').doc(currentUser.uid);
+            
+            userDocRef.get().then((doc) => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    
+                    // Check if user has membership and it's still active
+                    if (userData.membershipStatus === 'active' && 
+                        userData.validUntil && 
+                        userData.validUntil.toDate() > new Date()) {
+                        
+                        // User has active membership, show success with WhatsApp link
+                        membershipData = userData;
+                        displayMembershipDetails(userData);
+                        hideLoader();
+                        return;
+                    }
+                }
+                
+                // User doesn't have active membership, show payment form
+                updateUIForUser();
+                hideLoader();
+            }).catch((error) => {
+                console.error("Error checking user status:", error);
+                updateUIForUser();
+                hideLoader();
+            });
+        }
+        
+        // Update UI for logged in user
+        function updateUIForUser() {
+            // Update login button and avatar
+            loginButton.classList.add('d-none');
+            userAvatar.classList.remove('d-none');
+            
+            // Set avatar to first letter of user's name or email
+            const initial = currentUser.displayName ? currentUser.displayName.charAt(0) : currentUser.email.charAt(0);
+            userAvatar.textContent = initial.toUpperCase();
+            
+            // Update user info form
+            loginPrompt.classList.add('d-none');
+            userInfoForm.classList.remove('d-none');
+            
+            // Enable continue button
+            continueToPaymentBtn.disabled = false;
+            
+            // Pre-fill form fields
+            fullNameInput.value = currentUser.displayName || '';
+            emailInput.value = currentUser.email || '';
+            
+            // If user already provided phone and profession, fill them
+            userDocRef.get().then((doc) => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    phoneNumberInput.value = userData.phoneNumber || '';
+                    professionInput.value = userData.profession || '';
+                }
+            }).catch(console.error);
+        }
+        
+        // Create Razorpay order
+        function createRazorpayOrder() {
+            // In a production environment, this should be done server-side
+            // For this example, we'll simulate the order creation
+            
+            showLoader();
+            
+            // Store user info first
+            const userInfo = {
+                userId: currentUser.uid,
+                fullName: fullNameInput.value,
+                email: currentUser.email,
+                phoneNumber: phoneNumberInput.value,
+                profession: professionInput.value,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            userDocRef.set(userInfo, { merge: true })
+                .then(() => {
+                    // Generate a unique order ID
+                    const orderId = 'KF' + Date.now() + Math.floor(Math.random() * 1000);
+                    
+                    // In a real implementation, you would make an API call to your backend
+                    // which would create an order with Razorpay and return the order_id
+                    
+                    // Open Razorpay checkout
+                    openRazorpayCheckout(orderId);
+                    hideLoader();
+                })
+                .catch((error) => {
+                    console.error("Error saving user info:", error);
+                    hideLoader();
+                    showError("Could not save your information. Please try again.");
+                });
+        }
+        
+        // Open Razorpay checkout
+        function openRazorpayCheckout(orderId) {
+            const options = {
+                key: razorpayKeyId,
+                amount: 99900, // 999 in paise
+                currency: "INR",
+                name: "KenFolios",
+                description: "Quarterly Membership",
+                order_id: orderId, // In a real implementation, this would come from your server
+                prefill: {
+                    name: fullNameInput.value,
+                    email: currentUser.email,
+                    contact: phoneNumberInput.value
+                },
+                notes: {
+                    userId: currentUser.uid,
+                    plan: "quarterly"
+                },
+                theme: {
+                    color: "#e63946"
+                },
+                handler: function (response) {
+                    handlePaymentSuccess(response, orderId);
+                },
+                modal: {
+                    ondismiss: function() {
+                        console.log('Checkout form closed');
+                    }
+                }
+            };
+            
+            const razorpay = new Razorpay(options);
+            razorpay.on('payment.failed', function (response) {
+                handlePaymentFailure(response.error);
+            });
+            razorpay.open();
+        }
+        
+        // Handle payment success
+        function handlePaymentSuccess(response, orderId) {
+            showSection(processingSection);
+            
+            // Generate a secure access token for WhatsApp link
+            const secureToken = generateSecureToken();
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 1); // Token valid for 24 hours
+            
+            // Calculate membership validity (3 months from now)
+            const validUntil = new Date();
+            validUntil.setMonth(validUntil.getMonth() + 3);
+            
+            // Create payment record in Firestore
+            const paymentData = {
+                userId: currentUser.uid,
+                orderId: orderId,
+                amount: 999,
+                currency: 'INR',
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpayOrderId: response.razorpay_order_id || orderId,
+                razorpaySignature: response.razorpay_signature,
+                status: 'completed',
+                plan: 'quarterly',
+                membershipStatus: 'active',
+                secureToken: secureToken,
+                tokenExpiry: firebase.firestore.Timestamp.fromDate(expiryDate),
+                whatsappNumberVerified: false,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                validUntil: firebase.firestore.Timestamp.fromDate(validUntil)
+            };
+            
+            // Update user document with membership data
+            db.collection('payments').add(paymentData)
+                .then((paymentDocRef) => {
+                    // Update user document with membership data
+                    return userDocRef.update({
+                        membershipStatus: 'active',
+                        membershipPlan: 'quarterly',
+                        validUntil: firebase.firestore.Timestamp.fromDate(validUntil),
+                        secureToken: secureToken,
+                        tokenExpiry: firebase.firestore.Timestamp.fromDate(expiryDate),
+                        paymentId: paymentDocRef.id
+                    });
+                })
+                .then(() => {
+                    // Set transaction ID for display
+                    transactionId.textContent = response.razorpay_payment_id;
+                    
+                    // Set secure WhatsApp link
+                    const generatedWhatsAppLink = `https://your-domain.com/join-whatsapp?token=${secureToken}&uid=${currentUser.uid}`;
+                    whatsappLink.href = generatedWhatsAppLink;
+                    
+                    // Generate QR code for WhatsApp link
+                    new QRCode(qrCodeContainer, {
+                        text: generatedWhatsAppLink,
+                        width: 128,
+                        height: 128
+                    });
+                    
+                    // Show success section
+                    showSection(successSection);
+                    
+                    // In a real app, you would also send a confirmation email here
+                })
+                .catch((error) => {
+                    console.error("Error saving payment:", error);
+                    showError("Payment was received but there was an error updating your account. Please contact support.");
+                });
+        }
+        
+        // Handle payment failure
+        function handlePaymentFailure(error) {
+            errorMessage.textContent = error.description || "Payment failed. Please try again.";
+            showSection(errorSection);
+        }
+        
+        // Display membership details for user with active membership
+        function displayMembershipDetails(userData) {
+            // Set transaction ID if available
+            if (userData.lastPaymentId) {
+                transactionId.textContent = userData.lastPaymentId;
+            }
+            
+            // Set secure WhatsApp link
+            const secureToken = userData.secureToken;
+            const generatedWhatsAppLink = `https://your-domain.com/join-whatsapp?token=${secureToken}&uid=${currentUser.uid}`;
+            whatsappLink.href = generatedWhatsAppLink;
+            
+            // Generate QR code for WhatsApp link
+            new QRCode(qrCodeContainer, {
+                text: generatedWhatsAppLink,
+                width: 128,
+                height: 128
+            });
+            
+            // Show success section
+            showSection(successSection);
+        }
+        
+        // Show error with custom message
+        function showError(message) {
+            errorMessage.textContent = message;
+            showSection(errorSection);
+        }
+        
+        // Event Listeners
+        
+        // Login button
+        loginButton.addEventListener('click', signInWithGoogle);
+        
+        // Continue to payment button
+        continueToPaymentBtn.addEventListener('click', function() {
+            // Validate form
+            if (!fullNameInput.value || !phoneNumberInput.value || !professionInput.value) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+            
+            userInfoStep.style.display = 'none';
+            paymentMethodStep.style.display = 'block';
+        });
+        
+        // Razorpay payment button
+        rzpButton.addEventListener('click', createRazorpayOrder);
+        
+        // Retry payment button
+        retryPaymentBtn.addEventListener('click', function() {
+            showSection(paymentSection);
+            userInfoStep.style.display = 'none';
+            paymentMethodStep.style.display = 'block';
+        });
+        
+        // User avatar click - Show user menu/logout
+        userAvatar.addEventListener('click', function() {
+            if (confirm("Do you want to sign out?")) {
+                auth.signOut()
+                    .then(() => {
+                        currentUser = null;
+                        userDocRef = null;
+                        
+                        // Reset UI
+                        loginButton.classList.remove('d-none');
+                        userAvatar.classList.add('d-none');
+                        loginPrompt.classList.remove('d-none');
+                        userInfoForm.classList.add('d-none');
+                        continueToPaymentBtn.disabled = true;
+                        
+                        // Reset form
+                        fullNameInput.value = '';
+                        emailInput.value = '';
+                        phoneNumberInput.value = '';
+                        professionInput.value = '';
+                        
+                        // Show payment section
+                        showSection(paymentSection);
+                        userInfoStep.style.display = 'block';
+                        paymentMethodStep.style.display = 'none';
+                    });
+            }
+        });
+        
+        // Check auth state on page load
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                userDocRef = db.collection('users').doc(user.uid);
+                checkUserPaymentStatus();
+            } else {
+                // User is signed out
+                loginButton.classList.remove('d-none');
+                userAvatar.classList.add('d-none');
+                loginPrompt.classList.remove('d-none');
+                userInfoForm.classList.add('d-none');
+                continueToPaymentBtn.disabled = true;
+            }
+        });
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loginButton.classList.remove('d-none');
+        });
+    </script>
+</body>
+</html>
